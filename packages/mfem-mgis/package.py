@@ -41,7 +41,9 @@ class MfemMgis(CMakePackage):
 
     depends_on("mpi", when="+mpi")
     # FindMFEM.cmake shipped with mfem-mgis aborts if mfem lacks SuiteSparse
-    depends_on("mfem@4.8:+suite-sparse")
+    # mfem-mgis requires MFEM 4.9: the tests use the std::function overload of
+    # mfem::Mesh::Transform, which does not exist in MFEM 4.8
+    depends_on("mfem@4.9:+suite-sparse")
     depends_on("mfem+mpi", when="+mpi")
     depends_on("mfem~mpi", when="~mpi")
     depends_on("mfem+mumps", when="+mumps")
@@ -49,9 +51,6 @@ class MfemMgis(CMakePackage):
     # hypre is only used by the parallel build
     with when("+mpi"):
         depends_on("hypre")
-        # mfem@:4.8 needs hypre@:2, only buildable with autotools: stating it
-        # keeps older solvers from picking mfem@develop to get cmake as default
-        depends_on("hypre build_system=autotools", when="^mfem@:4.8")
         depends_on("hypre+int64", when="+int64")
         depends_on("hypre~int64", when="~int64")
     depends_on("metis+int64", when="+int64")
